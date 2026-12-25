@@ -282,7 +282,7 @@ if "الفهرسة الذكية" in nav_choice:
             if "captured_photos" not in st.session_state:
                     st.session_state.captured_photos = []
 
-                has_uploaded = (
+    has_uploaded = (
                     (f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"]))
                     or bool(st.session_state.captured_photos)
                 )
