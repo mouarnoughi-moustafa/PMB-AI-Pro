@@ -308,11 +308,11 @@ if "الفهرسة الذكية" in nav_choice:
                         if st.button("مسح صور الكاميرا", key="clear_cam_btn"):
                             st.session_state.captured_photos = []
                             st.rerun()
-                    u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
-                    imgs = [prepare_image(f) for f in u_files] if u_files else []
-                    source_tags = []
+                                u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
+            imgs = [prepare_image(f) for f in u_files] if u_files else []
+            source_tags = []
 
-                if imgs:
+            if imgs:
                 if st.session_state.img_page_idx >= len(imgs):
                     st.session_state.img_page_idx = 0
 
@@ -326,6 +326,7 @@ if "الفهرسة الذكية" in nav_choice:
                 st.session_state.img_zoom = tb4.selectbox("تكبير", [100, 140, 180], format_func=lambda x: f"{x}%", label_visibility="collapsed")
                 if tb5.button("مسح", use_container_width=True):
                     st.session_state.uploader_key += 1
+                    st.session_state.captured_photos = []
                     st.session_state.img_page_idx = 0
                     st.session_state.img_rotation = 0
                     st.rerun()
@@ -357,7 +358,7 @@ if "الفهرسة الذكية" in nav_choice:
 
             if st.button("تحليل الوثيقة بالذكاء الاصطناعي", type="primary", use_container_width=True, disabled=(len(imgs) == 0), icon=":material/auto_awesome:"):
                 with st.status("جاري تحليل الصفحات واستخراج الحقول الببليوغرافية...", expanded=False) as status:
-                    try:
+
                         send_imgs = imgs
                         if len(imgs) >= 2:
                             w1, h1 = imgs[0].size
