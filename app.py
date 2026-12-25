@@ -277,139 +277,139 @@ if "الفهرسة الذكية" in nav_choice:
     with col_doc:
         with st.container(border=True):
             st.markdown('<div class="panel-hdr">عارض الوثيقة ومصادر الاستخراج</div>', unsafe_allow_html=True)
-        has_uploaded = f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"])
-        with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
             if "captured_photos" not in st.session_state:
-                    st.session_state.captured_photos = []
+                st.session_state.captured_photos = []
 
-    has_uploaded = (
-                    (f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"]))
-                    or bool(st.session_state.captured_photos)
+            has_uploaded = (
+                (f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"]))
+                or bool(st.session_state.captured_photos)
+            )
+
+            with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
+                u_files = st.file_uploader(
+                    "اسحب صور الغلاف وصفحة العنوان وحقوق النشر هنا",
+                    type=["jpg", "jpeg", "png"],
+                    accept_multiple_files=True,
+                    key=f"up_{st.session_state.uploader_key}",
+                    label_visibility="collapsed"
                 )
-
-    with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
-                    u_files = st.file_uploader(
-                        "اسحب صور الغلاف وصفحة العنوان وحقوق النشر هنا",
-                        type=["jpg", "jpeg", "png"],
-                        accept_multiple_files=True,
-                        key=f"up_{st.session_state.uploader_key}",
-                        label_visibility="collapsed"
-                    )
-                    cam_file = st.camera_input(
-                        "أو التقط صورة بكاميرا الهاتف",
-                        key=f"cam_{st.session_state.uploader_key}_{len(st.session_state.captured_photos)}"
-                    )
-                    if cam_file is not None:
-                        st.session_state.captured_photos.append(cam_file)
-                        st.rerun()
-
-                    if st.session_state.captured_photos:
-                        st.caption(f"تم التقاط {len(st.session_state.captured_photos)} صورة بالكاميرا")
-                        if st.button("مسح صور الكاميرا", key="clear_cam_btn"):
-                            st.session_state.captured_photos = []
-                            st.rerun()
-                   u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
-                   imgs = [prepare_image(f) for f in u_files] if u_files else []
-                   source_tags = []
-
-            if imgs:
-                if st.session_state.img_page_idx >= len(imgs):
-                    st.session_state.img_page_idx = 0
-
-                tb1, tb2, tb3, tb4, tb5 = st.columns([1, 1, 1, 1.3, 1], gap="small")
-                if tb1.button("السابق", disabled=(len(imgs) < 2), use_container_width=True):
-                    st.session_state.img_page_idx = (st.session_state.img_page_idx - 1) % len(imgs)
-                if tb2.button("التالي", disabled=(len(imgs) < 2), use_container_width=True):
-                    st.session_state.img_page_idx = (st.session_state.img_page_idx + 1) % len(imgs)
-                if tb3.button("تدوير", use_container_width=True):
-                    st.session_state.img_rotation = (st.session_state.img_rotation - 90) % 360
-                st.session_state.img_zoom = tb4.selectbox("تكبير", [100, 140, 180], format_func=lambda x: f"{x}%", label_visibility="collapsed")
-                if tb5.button("مسح", use_container_width=True):
-                    st.session_state.uploader_key += 1
-                    st.session_state.captured_photos = []
-                    st.session_state.img_page_idx = 0
-                    st.session_state.img_rotation = 0
+                cam_file = st.camera_input(
+                    "أو التقط صورة بكاميرا الهاتف",
+                    key=f"cam_{st.session_state.uploader_key}_{len(st.session_state.captured_photos)}"
+                )
+                if cam_file is not None:
+                    st.session_state.captured_photos.append(cam_file)
                     st.rerun()
 
-                cur_idx = st.session_state.img_page_idx
-                src_types = ["صفحة العنوان", "الغلاف الأمامي", "صفحة حقوق النشر", "الغلاف الخلفي"]
-                default_idx = 0 if cur_idx == 0 else 2
-                cur_src_type = st.selectbox(
-                    f"تصنيف المصدر (صورة {cur_idx + 1} من {len(imgs)}):",
-                    src_types,
-                    index=default_idx,
-                    key=f"src_type_{st.session_state.uploader_key}_{cur_idx}"
-                )
-                for i in range(len(imgs)):
-                    st_val = st.session_state.get(f"src_type_{st.session_state.uploader_key}_{i}", "صفحة العنوان" if i == 0 else "صفحة حقوق النشر")
-                    source_tags.append(f"صورة {i+1}: {st_val}")
-
-                cur_img = imgs[cur_idx]
-                if st.session_state.img_rotation != 0:
-                    cur_img = cur_img.rotate(st.session_state.img_rotation, expand=True)
-
-                if st.session_state.img_zoom == 100:
-                    st.image(cur_img, use_container_width=True)
-                else:
-                    new_w = int(340 * (st.session_state.img_zoom / 100))
-                    st.image(cur_img, width=new_w)
-            else:
-                st.info("لم تُرفع أي صور بعد. اسحب صورة الغلاف أو صفحة العنوان أعلاه لتفعيل التحليل.")
-
-            if st.button("تحليل الوثيقة بالذكاء الاصطناعي", type="primary", use_container_width=True, disabled=(len(imgs) == 0), icon=":material/auto_awesome:"):
-                with st.status("جاري تحليل الصفحات واستخراج الحقول الببليوغرافية...", expanded=False) as status:
-
-                        send_imgs = imgs
-                        if len(imgs) >= 2:
-                            w1, h1 = imgs[0].size
-                            w2, h2 = imgs[1].size
-                            merged = Image.new("RGB", (w1 + w2, max(h1, h2)), (255, 255, 255))
-                            merged.paste(imgs[0], (0, 0))
-                            merged.paste(imgs[1], (w1, 0))
-                            merged.thumbnail((1150, 1150))
-                            send_imgs = [merged]
-
-                        client = genai.Client()
-                        sources_desc = " ، ".join(source_tags)
-                        prompt = (
-                            f"أنت مفهرس كتب تراثية وحديثة خبير في نظام PMB ومعيار UNIMARC. الصور المرفقة هي: ({sources_desc}). "
-                            "استخرج الحقول بدقة وحدد حالة كل حقل حصراً بإحدى هذه القيم: "
-                            "'ai_extracted' للحقول المستخرجة بوضوح، 'review' للحقول التي تحتمل لبساً في الخط، أو 'not_in_source' للحقول غير الموجودة في الصور. "
-                            "لا تستخدم 'reviewed'. استخرج: العنوان الرئيسي، العنوان الفرعي، السلسلة ورقمها، المؤلف الرئيسي وتواريخه، "
-                            "المحقق، مخرج الأحاديث، المشرف، الناشرون، مكان وسنة النشر، ISBN، التوريق، والتكشيف."
-                        )
-                        models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"] if fast_mode else ["gemini-3.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
-                        response = None
-                        last_err = None
-                        for m in models:
-                            try:
-                                response = client.models.generate_content(
-                                    model=m,
-                                    contents=[prompt] + send_imgs,
-                                    config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=HeritageCatalog, temperature=0.1)
-                                )
-                                break
-                            except Exception as e:
-                                last_err = e
-                                if "503" in str(e) or "UNAVAILABLE" in str(e):
-                                    continue
-                                raise e
-                        if response is None:
-                            raise last_err
-                        parsed = HeritageCatalog.model_validate_json(response.text).model_dump()
-                        for k, v in parsed.items():
-                            if isinstance(v, dict):
-                                if v.get("value", "").strip():
-                                    if v.get("status") not in ["ai_extracted", "review"]:
-                                        v["status"] = "ai_extracted"
-                                else:
-                                    v["status"] = "not_in_source"
-                        st.session_state.ai_record = parsed
-                        status.update(label="اكتمل الاستخراج بنجاح", state="complete")
+                if st.session_state.captured_photos:
+                    st.caption(f"تم التقاط {len(st.session_state.captured_photos)} صورة بالكاميرا")
+                    if st.button("مسح صور الكاميرا", key="clear_cam_btn"):
+                        st.session_state.captured_photos = []
                         st.rerun()
-                    except Exception as e:
-                        status.update(label="فشل الاستخراج", state="error")
-                        st.error(f"خطأ في المعالجة: {e}")
+
+            u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
+            imgs = [prepare_image(f) for f in u_files] if u_files else []
+            source_tags = []
+
+        if imgs:
+            if st.session_state.img_page_idx >= len(imgs):
+                st.session_state.img_page_idx = 0
+
+            tb1, tb2, tb3, tb4, tb5 = st.columns([1, 1, 1, 1.3, 1], gap="small")
+            if tb1.button("السابق", disabled=(len(imgs) < 2), use_container_width=True):
+                st.session_state.img_page_idx = (st.session_state.img_page_idx - 1) % len(imgs)
+            if tb2.button("التالي", disabled=(len(imgs) < 2), use_container_width=True):
+                st.session_state.img_page_idx = (st.session_state.img_page_idx + 1) % len(imgs)
+            if tb3.button("تدوير", use_container_width=True):
+                st.session_state.img_rotation = (st.session_state.img_rotation - 90) % 360
+            st.session_state.img_zoom = tb4.selectbox("تكبير", [100, 140, 180], format_func=lambda x: f"{x}%", label_visibility="collapsed")
+            if tb5.button("مسح", use_container_width=True):
+                st.session_state.uploader_key += 1
+                st.session_state.captured_photos = []
+                st.session_state.img_page_idx = 0
+                st.session_state.img_rotation = 0
+                st.rerun()
+
+            cur_idx = st.session_state.img_page_idx
+            src_types = ["صفحة العنوان", "الغلاف الأمامي", "صفحة حقوق النشر", "الغلاف الخلفي"]
+            default_idx = 0 if cur_idx == 0 else 2
+            cur_src_type = st.selectbox(
+                f"تصنيف المصدر (صورة {cur_idx + 1} من {len(imgs)}):",
+                src_types,
+                index=default_idx,
+                key=f"src_type_{st.session_state.uploader_key}_{cur_idx}"
+            )
+            for i in range(len(imgs)):
+                st_val = st.session_state.get(f"src_type_{st.session_state.uploader_key}_{i}", "صفحة العنوان" if i == 0 else "صفحة حقوق النشر")
+                source_tags.append(f"صورة {i+1}: {st_val}")
+
+            cur_img = imgs[cur_idx]
+            if st.session_state.img_rotation != 0:
+                cur_img = cur_img.rotate(st.session_state.img_rotation, expand=True)
+
+            if st.session_state.img_zoom == 100:
+                st.image(cur_img, use_container_width=True)
+            else:
+                new_w = int(340 * (st.session_state.img_zoom / 100))
+                st.image(cur_img, width=new_w)
+        else:
+            st.info("لم تُرفع أي صور بعد. اسحب صورة الغلاف أو صفحة العنوان أعلاه لتفعيل التحليل.")
+
+        if st.button("تحليل الوثيقة بالذكاء الاصطناعي", type="primary", use_container_width=True, disabled=(len(imgs) == 0), icon=":material/auto_awesome:"):
+            with st.status("جاري تحليل الصفحات واستخراج الحقول الببليوغرافية...", expanded=False) as status:
+                try:
+
+                    send_imgs = imgs
+                    if len(imgs) >= 2:
+                        w1, h1 = imgs[0].size
+                        w2, h2 = imgs[1].size
+                        merged = Image.new("RGB", (w1 + w2, max(h1, h2)), (255, 255, 255))
+                        merged.paste(imgs[0], (0, 0))
+                        merged.paste(imgs[1], (w1, 0))
+                        merged.thumbnail((1150, 1150))
+                        send_imgs = [merged]
+
+                    client = genai.Client()
+                    sources_desc = " ، ".join(source_tags)
+                    prompt = (
+                        f"أنت مفهرس كتب تراثية وحديثة خبير في نظام PMB ومعيار UNIMARC. الصور المرفقة هي: ({sources_desc}). "
+                        "استخرج الحقول بدقة وحدد حالة كل حقل حصراً بإحدى هذه القيم: "
+                        "'ai_extracted' للحقول المستخرجة بوضوح، 'review' للحقول التي تحتمل لبساً في الخط، أو 'not_in_source' للحقول غير الموجودة في الصور. "
+                        "لا تستخدم 'reviewed'. استخرج: العنوان الرئيسي، العنوان الفرعي، السلسلة ورقمها، المؤلف الرئيسي وتواريخه، "
+                        "المحقق، مخرج الأحاديث، المشرف، الناشرون، مكان وسنة النشر، ISBN، التوريق، والتكشيف."
+                    )
+                    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"] if fast_mode else ["gemini-3.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
+                    response = None
+                    last_err = None
+                    for m in models:
+                        try:
+                            response = client.models.generate_content(
+                                model=m,
+                                contents=[prompt] + send_imgs,
+                                config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=HeritageCatalog, temperature=0.1)
+                            )
+                            break
+                        except Exception as e:
+                            last_err = e
+                            if "503" in str(e) or "UNAVAILABLE" in str(e):
+                                continue
+                            raise e
+                    if response is None:
+                        raise last_err
+                    parsed = HeritageCatalog.model_validate_json(response.text).model_dump()
+                    for k, v in parsed.items():
+                        if isinstance(v, dict):
+                            if v.get("value", "").strip():
+                                if v.get("status") not in ["ai_extracted", "review"]:
+                                    v["status"] = "ai_extracted"
+                            else:
+                                v["status"] = "not_in_source"
+                    st.session_state.ai_record = parsed
+                    status.update(label="اكتمل الاستخراج بنجاح", state="complete")
+                    st.rerun()
+                except Exception as e:
+                    status.update(label="فشل الاستخراج", state="error")
+                    st.error(f"خطأ في المعالجة: {e}")
 
     with col_form:
         ui.render_form_panel(rec, HeritageCatalog, st.session_state.view_mode)
@@ -432,9 +432,9 @@ elif "التصدير والإعدادات" in nav_choice:
                 file_name="pmb_full_export.csv",
                 mime="text/csv",
                 type="primary",
-                use_container_width=True,
-                icon=":material/download:"
-            )
+            use_container_width=True,
+            icon=":material/download:"
+        )
         if c_exp2.button("حذف المسودة المحفوظة تلقائياً", type="secondary", use_container_width=True, icon=":material/delete_sweep:"):
             db.clear_draft()
             st.toast("تم حذف المسودة التلقائية.")
