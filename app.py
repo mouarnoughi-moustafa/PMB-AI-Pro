@@ -308,9 +308,9 @@ if "الفهرسة الذكية" in nav_choice:
                         if st.button("مسح صور الكاميرا", key="clear_cam_btn"):
                             st.session_state.captured_photos = []
                             st.rerun()
-                   u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
-                   imgs = [prepare_image(f) for f in u_files] if u_files else []
-                   source_tags = []
+                    u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
+                    imgs = [prepare_image(f) for f in u_files] if u_files else []
+                    source_tags = []
 
             if imgs:
                 if st.session_state.img_page_idx >= len(imgs):
