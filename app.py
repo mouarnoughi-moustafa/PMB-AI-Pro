@@ -278,21 +278,20 @@ if "الفهرسة الذكية" in nav_choice:
         with st.container(border=True):
             st.markdown('<div class="panel-hdr">عارض الوثيقة ومصادر الاستخراج</div>', unsafe_allow_html=True)
             has_uploaded = f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"])
-            with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
-            u_files = st.file_uploader(
-            "اسحب صور الغلاف وصفحة العنوان وحقوق النشر هنا",
-            type=["jpg", "jpeg", "png"],
-            accept_multiple_files=True,
-            key=f"up_{st.session_state.uploader_key}",
-            label_visibility="collapsed"
-            )
-            cam_file = st.camera_input(
-            "أو التقط صورة مباشرة بكاميرا الهاتف",
-            key=f"cam_{st.session_state.uploader_key}"
-            )
+                with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
+                    u_files = st.file_uploader(
+                        "اسحب صور الغلاف وصفحة العنوان وحقوق النشر هنا",
+                        type=["jpg", "jpeg", "png"],
+                        accept_multiple_files=True,
+                        key=f"up_{st.session_state.uploader_key}",
+                        label_visibility="collapsed"
+                    )
+                    cam_file = st.camera_input(
+                        "أو التقط صورة مباشرة بكاميرا الهاتف",
+                        key=f"cam_{st.session_state.uploader_key}"
+                    )
                     if cam_file is not None:
                         u_files = list(u_files) + [cam_file] if u_files else [cam_file]
-
             imgs = [prepare_image(f) for f in u_files] if u_files else []
             source_tags = []
 
