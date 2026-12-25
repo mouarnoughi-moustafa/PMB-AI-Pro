@@ -287,7 +287,7 @@ if "الفهرسة الذكية" in nav_choice:
                     or bool(st.session_state.captured_photos)
                 )
 
-                with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
+   with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
                     u_files = st.file_uploader(
                         "اسحب صور الغلاف وصفحة العنوان وحقوق النشر هنا",
                         type=["jpg", "jpeg", "png"],
