@@ -312,7 +312,7 @@ if "الفهرسة الذكية" in nav_choice:
                     imgs = [prepare_image(f) for f in u_files] if u_files else []
                     source_tags = []
 
-        if imgs:
+              if imgs:
                 if st.session_state.img_page_idx >= len(imgs):
                     st.session_state.img_page_idx = 0
 
