@@ -279,7 +279,7 @@ if "الفهرسة الذكية" in nav_choice:
             st.markdown('<div class="panel-hdr">عارض الوثيقة ومصادر الاستخراج</div>', unsafe_allow_html=True)
             has_uploaded = f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"])
             with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
-                            if "captured_photos" not in st.session_state:
+            if "captured_photos" not in st.session_state:
                     st.session_state.captured_photos = []
 
                 has_uploaded = (
