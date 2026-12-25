@@ -279,6 +279,15 @@ if "الفهرسة الذكية" in nav_choice:
             st.markdown('<div class="panel-hdr">عارض الوثيقة ومصادر الاستخراج</div>', unsafe_allow_html=True)
             has_uploaded = f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"])
             with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
+                            if "captured_photos" not in st.session_state:
+                    st.session_state.captured_photos = []
+
+                has_uploaded = (
+                    (f"up_{st.session_state.uploader_key}" in st.session_state and bool(st.session_state[f"up_{st.session_state.uploader_key}"]))
+                    or bool(st.session_state.captured_photos)
+                )
+
+                with st.expander("رفع / إدارة صور الوثيقة", expanded=not has_uploaded):
                     u_files = st.file_uploader(
                         "اسحب صور الغلاف وصفحة العنوان وحقوق النشر هنا",
                         type=["jpg", "jpeg", "png"],
@@ -287,11 +296,20 @@ if "الفهرسة الذكية" in nav_choice:
                         label_visibility="collapsed"
                     )
                     cam_file = st.camera_input(
-                        "أو التقط صورة مباشرة بكاميرا الهاتف",
-                        key=f"cam_{st.session_state.uploader_key}"
+                        "أو التقط صورة بكاميرا الهاتف",
+                        key=f"cam_{st.session_state.uploader_key}_{len(st.session_state.captured_photos)}"
                     )
                     if cam_file is not None:
-                        u_files = list(u_files) + [cam_file] if u_files else [cam_file]
+                        st.session_state.captured_photos.append(cam_file)
+                        st.rerun()
+
+                    if st.session_state.captured_photos:
+                        st.caption(f"تم التقاط {len(st.session_state.captured_photos)} صورة بالكاميرا")
+                        if st.button("مسح صور الكاميرا", key="clear_cam_btn"):
+                            st.session_state.captured_photos = []
+                            st.rerun()
+
+                u_files = (list(u_files) if u_files else []) + st.session_state.captured_photos
             imgs = [prepare_image(f) for f in u_files] if u_files else []
             source_tags = []
 
